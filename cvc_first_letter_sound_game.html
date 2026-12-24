@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVC First Letter Sound Master</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Comic Neue for friendly text & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4;
+        }
+        .font-game {
+            font-family: 'Comic Neue', cursive, sans-serif;
+        }
+        .pop-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .pop-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -10px rgba(0,0,0,0.15);
+        }
+        .pop-card:active {
+            transform: translateY(2px);
+        }
+        .bounce-anim {
+            animation: bounce 0.6s ease infinite alternate;
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 bg-gradient-to-b from-sky-50 via-teal-50 to-emerald-100">
+
+    <!-- Header Navigation -->
+    <header class="w-full max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-500 text-white flex items-center justify-center text-2xl font-black shadow-md shadow-teal-200">
+                <i class="fa-solid fa-volume-high"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-extrabold text-teal-900 font-game tracking-wide">Phonics Adventure</h1>
+                <p class="text-xs font-semibold text-teal-600">CVC First Letter Sound Game</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <div class="bg-white/80 backdrop-blur px-4 py-2 rounded-2xl shadow-sm border border-emerald-100 flex items-center space-x-2">
+                <i class="fa-solid fa-star text-amber-400 text-lg"></i>
+                <span id="score-display" class="font-extrabold text-emerald-800 text-lg">0</span>
+                <span class="text-xs font-bold text-emerald-500 uppercase tracking-wider">pts</span>
+            </div>
+            <button id="speaker-test-btn" class="p-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white shadow-md transition-all" title="Audio Test">
+                <i class="fa-solid fa-headphones text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="w-full max-w-3xl mx-auto px-4 py-2 flex-grow flex flex-col justify-center">
+        <!-- Game Card Base -->
+        <div class="bg-white/90 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-xl border-4 border-white/60 relative overflow-hidden">
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 h-3 rounded-full mb-6 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-teal-400 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+            </div>
+
+            <!-- Card Header & Prompt -->
+            <div class="text-center mb-6">
+                <span id="level-badge" class="px-3 py-1 bg-teal-100 text-teal-700 font-bold text-xs rounded-full uppercase tracking-widest inline-block mb-2">Question 1 of 10</span>
+                <h2 class="text-xl md:text-2xl font-bold text-slate-700">What letter makes the starting sound?</h2>
+            </div>
+
+            <!-- Word Display & Image Card Area -->
+            <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-8">
+                <!-- Visual Icon / Image Container -->
+                <div class="relative group">
+                    <div id="word-image-container" class="w-40 h-40 md:w-48 md:h-48 rounded-3xl bg-gradient-to-br from-amber-100 to-amber-200 border-4 border-amber-300 flex items-center justify-center text-7xl md:text-8xl shadow-inner cursor-pointer pop-card">
+                        <span id="word-emoji" class="transform group-hover:scale-110 transition-transform">🐱</span>
+                    </div>
+                    <!-- Audio Button Overlay -->
+                    <button id="play-sound-btn" class="absolute -bottom-3 -right-3 w-14 h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl shadow-lg border-2 border-white flex items-center justify-center text-xl transition-all active:scale-95">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+
+                <!-- CVC Blank Box -->
+                <div class="flex items-center space-x-3 text-4xl md:text-5xl font-extrabold font-game">
+                    <!-- Missing First Letter -->
+                    <div id="blank-box" class="w-16 h-20 md:w-20 md:h-24 rounded-2xl border-4 border-dashed border-teal-400 bg-teal-50/50 flex items-center justify-center text-teal-600 shadow-sm animate-pulse">
+                        ?
+                    </div>
+                    <!-- End of CVC Word (VC part) -->
+                    <div id="vc-letters" class="h-20 md:h-24 px-4 rounded-2xl bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-700 tracking-wider shadow-inner">
+                        at
+                    </div>
+                </div>
+            </div>
+
+            <!-- Options Grid (4 Options) -->
+            <div id="options-container" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                <!-- Buttons injected via JS -->
+            </div>
+
+            <!-- Hint & Audio Helper -->
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-400 px-2">
+                <button id="hint-btn" class="hover:text-teal-600 transition-colors flex items-center space-x-1">
+                    <i class="fa-regular fa-lightbulb text-amber-500 text-sm"></i>
+                    <span>Need a hint? Listen to the word!</span>
+                </button>
+                <div id="feedback-message" class="font-bold text-sm hidden"></div>
+            </div>
+        </div>
+
+        <!-- Next / Action Bar -->
+        <div class="mt-6 flex justify-center">
+            <button id="next-btn" class="hidden px-8 py-3.5 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white text-lg font-bold rounded-2xl shadow-lg shadow-emerald-200 transition-all flex items-center space-x-2 font-game">
+                <span>Next Word</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Completion Modal -->
+    <div id="completion-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border-4 border-emerald-300 transform transition-all">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 bounce-anim">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 class="text-3xl font-black text-slate-800 font-game mb-2">Awesome Job!</h3>
+            <p class="text-slate-600 mb-6 font-semibold">You mastered the CVC starting sounds!</p>
+            
+            <div class="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-200">
+                <div class="text-xs uppercase font-extrabold text-slate-400 tracking-wider mb-1">Final Score</div>
+                <div id="final-score" class="text-4xl font-black text-teal-600">10 / 10</div>
+            </div>
+
+            <button id="restart-btn" class="w-full py-4 bg-teal-500 hover:bg-teal-600 text-white font-bold text-lg rounded-2xl shadow-lg shadow-teal-200 transition-all font-game">
+                Play Again <i class="fa-solid fa-rotate-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full py-4 text-center text-xs font-semibold text-teal-800/60">
+        <p>Interactive Early Literacy Tool &bull; CVC First Sound Phonics Practice</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // CVC Dataset with Emoji, full word, initial letter, and rime (vowels + final consonant)
+        const CVC_DATASET = [
+            { word: "cat", initial: "c", rime: "at", emoji: "🐱", hints: "Meow! Starts with /k/" },
+            { word: "dog", initial: "d", rime: "og", emoji: "🐶", hints: "Woof! Starts with /d/" },
+            { word: "pig", initial: "p", rime: "ig", emoji: "🐷", hints: "Oink! Starts with /p/" },
+            { word: "sun", initial: "s", rime: "un", emoji: "☀️", hints: "Bright in the sky! Starts with /s/" },
+            { word: "bus", initial: "b", rime: "us", emoji: "🚌", hints: "Rides on the road! Starts with /b/" },
+            { word: "pen", initial: "p", rime: "en", emoji: "🖊️", hints: "Used for writing! Starts with /p/" },
+            { word: "bug", initial: "b", rime: "ug", emoji: "🐛", hints: "Tiny crawling insect! Starts with /b/" },
+            { word: "hat", initial: "h", rime: "at", emoji: "🎩", hints: "Wear it on your head! Starts with /h/" },
+            { word: "map", initial: "m", rime: "ap", emoji: "🗺️", hints: "Shows where to go! Starts with /m/" },
+            { word: "box", initial: "b", rime: "ox", emoji: "📦", hints: "Square package! Starts with /b/" },
+            { word: "fox", initial: "f", rime: "ox", emoji: "🦊", hints: "Clever wild animal! Starts with /f/" },
+            { word: "cup", initial: "c", rime: "up", emoji: "🥤", hints: "Holds your drink! Starts with /k/" },
+            { word: "net", initial: "n", rime: "et", emoji: "🕸️", hints: "Catches butterflies! Starts with /n/" },
+            { word: "bed", initial: "b", rime: "ed", emoji: "🛏️", hints: "Sleep on it at night! Starts with /b/" },
+            { word: "van", initial: "v", rime: "an", emoji: "🚐", hints: "Large family vehicle! Starts with /v/" },
+            { word: "fan", initial: "f", rime: "an", emoji: "🪭", hints: "Keeps you cool! Starts with /f/" },
+            { word: "log", initial: "l", rime: "og", emoji: "🪵", hints: "Piece of wood! Starts with /l/" },
+            { word: "bat", initial: "b", rime: "at", emoji: "🦇", hints: "Flies at night! Starts with /b/" }
+        ];
+
+        // Alphabet list for distractors
+        const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
+
+        // Game State Variables
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // Web Speech API Synthesis initialization
+        const synth = window.speechSynthesis;
+
+        // Elements
+        const wordEmojiEl = document.getElementById('word-emoji');
+        const blankBoxEl = document.getElementById('blank-box');
+        const vcLettersEl = document.getElementById('vc-letters');
+        const optionsContainer = document.getElementById('options-container');
+        const playSoundBtn = document.getElementById('play-sound-btn');
+        const wordImageContainer = document.getElementById('word-image-container');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const levelBadge = document.getElementById('level-badge');
+        const progressBar = document.getElementById('progress-bar');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const completionModal = document.getElementById('completion-modal');
+        const finalScoreEl = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const speakerTestBtn = document.getElementById('speaker-test-btn');
+
+        // Speech Audio Helper
+        function speakWord(text, pitch = 1.0, rate = 0.85) {
+            if (!synth) return;
+            synth.cancel(); // Stop ongoing speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = rate; // Slightly slower for clarity
+            utterance.pitch = pitch;
+            synth.speak(utterance);
+        }
+
+        function speakLetterSound(letter) {
+            // Emphasize initial sound clearly
+            speakWord(`${letter}. ${currentQuestions[currentIndex].word}`, 1.1, 0.8);
+        }
+
+        // Shuffle Array Helper
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        // Generate Quiz Session
+        function initGame() {
+            // Pick 10 random words from dataset
+            currentQuestions = shuffle([...CVC_DATASET]).slice(0, 10);
+            currentIndex = 0;
+            score = 0;
+            updateScoreUI();
+            completionModal.classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Load Question Data into DOM
+        function loadQuestion() {
+            isAnswered = false;
+            nextBtn.classList.add('hidden');
+            feedbackMessage.classList.add('hidden');
+
+            const current = currentQuestions[currentIndex];
+
+            // Update Progress & Badges
+            levelBadge.textContent = `Question ${currentIndex + 1} of ${currentQuestions.length}`;
+            progressBar.style.width = `${((currentIndex) / currentQuestions.length) * 100}%`;
+
+            // Reset Blank Box UI
+            blankBoxEl.textContent = "?";
+            blankBoxEl.className = "w-16 h-20 md:w-20 md:h-24 rounded-2xl border-4 border-dashed border-teal-400 bg-teal-50/50 flex items-center justify-center text-teal-600 shadow-sm animate-pulse";
+            
+            // Set Emoji and VC Part
+            wordEmojiEl.textContent = current.emoji;
+            vcLettersEl.textContent = current.rime;
+
+            // Speak word audio after brief delay
+            setTimeout(() => {
+                speakWord(current.word);
+            }, 300);
+
+            // Generate Options (1 correct + 3 wrong)
+            const distractors = ALPHABET.filter(char => char !== current.initial);
+            const shuffledDistractors = shuffle(distractors).slice(0, 3);
+            const options = shuffle([current.initial, ...shuffledDistractors]);
+
+            // Render Options
+            optionsContainer.innerHTML = '';
+            options.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'pop-card h-20 bg-white border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-2xl text-3xl font-black font-game text-slate-700 shadow-sm flex items-center justify-center transition-all';
+                btn.textContent = letter;
+
+                btn.addEventListener('click', () => handleOptionClick(letter, btn, current.initial));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Handle Option Click
+        function handleOptionClick(selectedLetter, buttonEl, correctLetter) {
+            if (isAnswered) return;
+
+            if (selectedLetter === correctLetter) {
+                // Correct Answer
+                isAnswered = true;
+                score += 10;
+                updateScoreUI();
+
+                // UI feedback
+                buttonEl.className = 'h-20 bg-emerald-500 text-white border-2 border-emerald-600 rounded-2xl text-3xl font-black font-game shadow-md flex items-center justify-center';
+                blankBoxEl.textContent = correctLetter;
+                blankBoxEl.className = 'w-16 h-20 md:w-20 md:h-24 rounded-2xl border-4 border-emerald-500 bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shadow-md';
+
+                // Play verbal confirmation
+                speakWord(`Great! ${currentQuestions[currentIndex].word}`);
+
+                // Show Next Button
+                showFeedback(true, "Correct! Brilliant job!");
+                nextBtn.classList.remove('hidden');
+
+            } else {
+                // Incorrect Answer
+                buttonEl.className = 'h-20 bg-rose-100 text-rose-500 border-2 border-rose-300 rounded-2xl text-3xl font-black font-game shadow-sm flex items-center justify-center animate-shake';
+                speakWord(`Try again!`);
+                showFeedback(false, `Not quite! Listen again.`);
+            }
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedbackMessage.textContent = text;
+            feedbackMessage.className = `font-bold text-sm ${isCorrect ? 'text-emerald-600' : 'text-rose-500'} block`;
+        }
+
+        function updateScoreUI() {
+            scoreDisplay.textContent = score;
+        }
+
+        // Advance to Next Question or Complete Game
+        nextBtn.addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                // Complete game
+                progressBar.style.width = '100%';
+                finalScoreEl.textContent = `${score} / ${currentQuestions.length * 10}`;
+                completionModal.classList.remove('hidden');
+                speakWord("Congratulations! You completed the game!");
+            }
+        });
+
+        // Event Listeners for Audio Controls
+        playSoundBtn.addEventListener('click', () => {
+            speakWord(currentQuestions[currentIndex].word);
+        });
+
+        wordImageContainer.addEventListener('click', () => {
+            speakWord(currentQuestions[currentIndex].word);
+        });
+
+        hintBtn.addEventListener('click', () => {
+            const current = currentQuestions[currentIndex];
+            speakWord(`${current.hints}`);
+        });
+
+        speakerTestBtn.addEventListener('click', () => {
+            speakWord("Sound check! Ready to learn first letter sounds!");
+        });
+
+        restartBtn.addEventListener('click', () => {
+            initGame();
+        });
+
+        // Initialize Game on Load
+        window.onload = () => {
+            initGame();
+        };
+    </script>
+</body>
+</html>
